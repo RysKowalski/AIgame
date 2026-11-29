@@ -1,14 +1,20 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 from AIgame import game_objects
+from AIgame.game_objects.GameObject import SerializedGameObject
 from AIgame.script_applyer import ScriptApplyer
 
 if TYPE_CHECKING:
     from pygame.event import Event
 
     from AIgame.script_applyer import Context
+
+
+class SerializedGameObjects(TypedDict):
+    level: str
+    objects: list[SerializedGameObject]
 
 
 class ObjectDoesNotExistError(Exception):
@@ -19,6 +25,7 @@ class ObjectDoesNotExistError(Exception):
 
 class GameObjectManager:
     def __init__(self, script_context: Context) -> None:
+        self._script_context = script_context
         self._script_applyer = ScriptApplyer(script_context)
 
         self._gameObjects: dict[int, game_objects.GameObject] = {}
@@ -75,3 +82,14 @@ class GameObjectManager:
     def process_event(self, events: list[Event]) -> None:
         for obj in self._inputObjects.values():
             obj.process_event(events)
+
+    def serialize(self) -> SerializedGameObjects:
+        data: SerializedGameObjects = {
+            "level": self._script_context.level_name,
+            "objects": [],
+        }
+
+        for obj in self._gameObjects.values():
+            data["objects"].append(obj.serialize())
+
+        return data

@@ -1,6 +1,6 @@
 from AIgame import script_applyer
 
-from .GameLevel import LevelState, GameLevel
+from .GameLevel import GameLevel, LevelState
 from .levels import defaultLevels
 
 
@@ -28,6 +28,7 @@ class LevelManager:
             0, 0, [0 for _ in range(self.level.data.inputCount)], False
         )
         self.scriptContext.level_variables = self.levelState.variables
+        self.scriptContext.level_name = levelName
 
     def _next_level(self) -> None:
         currentIndex: int = self.levelNames.index(self.level.data.name)

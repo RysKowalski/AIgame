@@ -18,3 +18,5 @@ class Context:
         }
 
         self.user_variables: dict[str, float] = {}
+
+        self.level_name: str = "level"

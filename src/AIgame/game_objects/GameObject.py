@@ -1,9 +1,15 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
     from pygame import Surface
     from pygame.event import Event
+
+
+class SerializedGameObject(TypedDict):
+    id: int
+    name: str
+    script: str
 
 
 class GameObject(ABC):
@@ -17,6 +23,9 @@ class GameObject(ABC):
         self.screen = screen
         self.data = {}
         self.id = 0
+
+    def serialize(self) -> SerializedGameObject:
+        return {"id": self.id, "name": self.name, "script": self.script}
 
     @abstractmethod
     def draw(self) -> None: ...

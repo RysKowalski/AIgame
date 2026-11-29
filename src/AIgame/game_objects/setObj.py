@@ -88,3 +88,6 @@ value = 0"""
 
     def contains_point(self, pos: tuple[int, int]) -> bool:
         return self.rect.collidepoint(pos)
+
+    def process_event(self, events: list) -> None:
+        return

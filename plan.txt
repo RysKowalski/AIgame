@@ -4,6 +4,8 @@ zobaczyć obiekty help
 
 [ ]
   [ ] po skończeniu poziomu, obecne obiekty się zapisują jako rozwiązanie poziomu
+    - wszystkie obiekty: id, name, script,
+    - level_name
   [ ] pojawia się informacja że przechodzi się do kolejnego poziomu,
   [ ] widoczne obiekty znikają
 
