@@ -1,3 +1,5 @@
+from typing import Callable
+
 from AIgame import script_applyer
 
 from .GameLevel import GameLevel, LevelState
@@ -9,9 +11,11 @@ class LevelManager:
         self,
         levelName: str,
         scriptContext: script_applyer.Context,
+        onLevelChange: Callable[[], None],
         levels: dict[str, type[GameLevel]] = defaultLevels,
     ):
         self.scriptContext = scriptContext
+        self.onLevelChange: Callable[[], None] = onLevelChange
         self.levels: dict[str, type[GameLevel]] = levels
         self.levelNames: list[str] = list(levels.keys())
         self._set_level(levelName)
@@ -37,4 +41,5 @@ class LevelManager:
             return
 
         nextName: str = self.levelNames[currentIndex + 1]
+        self.onLevelChange()
         self._set_level(nextName)

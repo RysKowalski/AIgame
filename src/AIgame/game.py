@@ -11,13 +11,18 @@ def main() -> None:
     screen: pygame.Surface = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
     def trigger_tick(args: list[float]) -> None:
-        print("trigger_tick executed")
         levelManager.tick(tuple(args))
         gameObjects.update_script()
 
+    def on_level_change() -> None:
+        print(gameObjects.serialize())
+
+        editElementMenu.visible = False
+        gameObjects.__init__(scriptContext)
+
     scriptContext: script_applyer.Context = script_applyer.Context()
     levelManager: levels.LevelManager = levels.LevelManager(
-        "tutorial1temp", scriptContext
+        "tutorial1temp", scriptContext, on_level_change
     )
 
     gameObjects: game_objects_manager.GameObjectManager = (
