@@ -1,7 +1,8 @@
 import pygame
 from pygame.event import Event
 
-from AIgame import game_objects_manager, levels, script_applyer, widgets
+from AIgame import game_objects_manager, levels, saves, script_applyer, widgets
+from AIgame.game_objects_manager.game_objects_manager import SerializedGameObjects
 from AIgame.menus import AddElementMenu, AddSettings, EditElementMenu, EditSettings
 
 
@@ -15,11 +16,21 @@ def main() -> None:
         gameObjects.update_script()
 
     def on_level_change() -> None:
-        print(gameObjects.serialize())
+        data = gameObjects.serialize()
+        saveManager.save(dict(data), data["level"])
 
         editElementMenu.visible = False
         gameObjects.__init__(scriptContext)
 
+    # def load_save(level: str) -> None:
+    #     saves: list[str] = saveManager.saves()
+    #     if level not in saves:
+    #         print("level " + level + " not in saves")
+    #         return
+    #
+    #     data: SerializedGameObjects = saveManager.load(level)
+
+    saveManager: saves.SaveManager = saves.SaveManager()
     scriptContext: script_applyer.Context = script_applyer.Context()
     levelManager: levels.LevelManager = levels.LevelManager(
         "tutorial1temp", scriptContext, on_level_change
