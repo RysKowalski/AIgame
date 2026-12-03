@@ -211,5 +211,6 @@ graph
 *.svg
 !design.svg
 _viz
+gameSaves/
 
 

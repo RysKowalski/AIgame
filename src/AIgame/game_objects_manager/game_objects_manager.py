@@ -46,6 +46,17 @@ class GameObjectManager:
         self._gameObjects[self._idCounter] = gameObject
         self.update_script()
 
+    def add_raw(self, gameObject: game_objects.GameObject) -> None:
+        if isinstance(gameObject, game_objects.InputObject):
+            self._inputObjects[self._idCounter] = gameObject
+        if isinstance(gameObject, game_objects.VizObject):
+            self._vizObjects[self._idCounter] = gameObject
+        self._gameObjects[gameObject.id] = gameObject
+
+    def update_id(self) -> None:
+        maxID: int = max(self._gameObjects.values(), key=lambda g: g.id).id
+        self._idCounter = maxID + 1
+
     def delete(self, id: int) -> None:
         """throws ObjectDoesNotExistError"""
         try:

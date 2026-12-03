@@ -1,15 +1,1 @@
-{
-  "level": "tutorial1temp",
-  "objects": [
-    {
-      "id": 1,
-      "name": "Variables",
-      "script": "x = 0\ny = 0\nwidth = 300\npadding = 10\ngap = 0\nred = 10\ngreen = 10\nblue = 10\ntext_red = 255\ntext_green = 255\ntext_blue = 255"
-    },
-    {
-      "id": 2,
-      "name": "timer tick",
-      "script": "x = 0\ny = 0\nround_digits = 2\nred = 155\ngreen = 155\nblue = 155\ntext_red = 255\ntext_green = 255\ntext_blue = 255\nticks = 1\nactive = 1\ninput0 = 1\ninput1 = 1"
-    }
-  ]
-}
+{"level": "tutorial1temp", "objects": [{"id": 1, "name": "Variables", "script": "x = 0\ny = 0\nwidth = 300\npadding = 10\ngap = 0\nred = 10\ngreen = 10\nblue = 10\ntext_red = 255\ntext_green = 255\ntext_blue = 255"}, {"id": 2, "name": "timer tick", "script": "x = 0\ny = 0\nround_digits = 2\nred = 155\ngreen = 155\nblue = 155\ntext_red = 255\ntext_green = 255\ntext_blue = 255\nticks = 1\nactive = 1\ninput0 = 10\ninput1 = 0"}]}

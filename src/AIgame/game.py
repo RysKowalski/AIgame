@@ -1,3 +1,5 @@
+from typing import cast
+
 import pygame
 from pygame.event import Event
 
@@ -19,16 +21,35 @@ def main() -> None:
         data = gameObjects.serialize()
         saveManager.save(dict(data), data["level"])
 
+        sdata = saveManager.load_mics()
+        sdata["last_level"] = data["level"]
+        saveManager.save_mics(sdata)
+
         editElementMenu.visible = False
         gameObjects.__init__(scriptContext)
 
-    # def load_save(level: str) -> None:
-    #     saves: list[str] = saveManager.saves()
-    #     if level not in saves:
-    #         print("level " + level + " not in saves")
-    #         return
-    #
-    #     data: SerializedGameObjects = saveManager.load(level)
+    def load_save(level: str | None = None) -> None:
+        print(level)
+        if level is None:
+            sdata: dict = saveManager.load_mics()
+            print(sdata)
+            level = str(sdata.get("last_level", ""))
+
+        print(level)
+
+        saves: list[str] = saveManager.saves()
+        if level not in saves:
+            print("level " + level + " not in saves")
+            return
+
+        data: SerializedGameObjects = cast(
+            SerializedGameObjects, saveManager.load(level)
+        )
+        for obj in data["objects"]:
+            o = addElementMenu.elements[obj["name"]]()
+            o.script = obj["script"]
+            o.id = obj["id"]
+            gameObjects.add_raw(o)
 
     saveManager: saves.SaveManager = saves.SaveManager()
     scriptContext: script_applyer.Context = script_applyer.Context()
@@ -72,6 +93,8 @@ def main() -> None:
     editElementMenu: EditElementMenu = EditElementMenu(
         screen, editSettings, gameObjects
     )
+
+    load_save()
 
     global_ticks: int = 0
     running: bool = True

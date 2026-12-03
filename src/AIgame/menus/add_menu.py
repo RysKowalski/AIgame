@@ -59,29 +59,29 @@ class AddElementMenu:
 
         if elements is None:
             default: dict[str, Callable[[], GameObject]] = {
-                "help": lambda: HelpObject(screen=screen, font=Fonts.uiTextDisplayFont),
-                "square": lambda: SquareObject(screen=screen),
-                "text": lambda: TextDisplayObject(
+                HelpObject.name: lambda: HelpObject(screen=screen, font=Fonts.uiTextDisplayFont),
+                SquareObject.name: lambda: SquareObject(screen=screen),
+                TextDisplayObject.name: lambda: TextDisplayObject(
                     screen=screen,
                     font=Fonts.uiTextDisplayFont,
                 ),
-                "tick": lambda: TickObject(
+                TickObject.name: lambda: TickObject(
                     screen=screen,
                     tick=trigger_tick,
                     input_count=len(context.level_variables),
                 ),
-                "tick_timer": lambda: TimerTickObject(
+                TimerTickObject.name: lambda: TimerTickObject(
                     screen=screen,
                     font=Fonts.uiTextDisplayFont,
                     tick=trigger_tick,
                     input_count=len(context.level_variables),
                 ),
-                "set": lambda: SetObject(
+                SetObject.name: lambda: SetObject(
                     screen=screen, font=Fonts.uiTextDisplayFont, context=context
                 ),
-                "slider": lambda: SliderObject(screen=screen, context=context),
-                "toggle": lambda: ToggleObject(screen=screen, context=context),
-                "variables": lambda: VariablesObject(
+                SliderObject.name: lambda: SliderObject(screen=screen, context=context),
+                ToggleObject.name: lambda: ToggleObject(screen=screen, context=context),
+                VariablesObject.name: lambda: VariablesObject(
                     screen=screen, font=Fonts.uiTextDisplayFont, context=context
                 ),
             }
@@ -184,16 +184,20 @@ class AddElementMenu:
                 return
 
             name: str = self.entries[self.hover_index]
-            factory: Callable[[], GameObject] = self.elements[name]
-
-            obj: GameObject = factory()
-            self.gameObjects.add(obj)
+            self.add_element(name)
 
             self.hide()
 
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self.hide()
+
+    def add_element(self, name: str) -> None:
+        factory: Callable[[], GameObject] = self.elements[name]
+
+        obj: GameObject = factory()
+        self.gameObjects.add(obj)
+
 
     def draw(self) -> None:
         """Render the menu."""
@@ -242,136 +246,3 @@ class AddElementMenu:
     ):
         pygame.draw.rect(self.screen, backgroundColor, rect)
         pygame.draw.rect(self.screen, borderColor, rect, borderWidth)
-
-
-class NewerElementMenu:
-    """Context menu for spawning GameObject elements."""
-
-    def __init__(
-        self,
-        screen: pygame.Surface,
-        gameObjects: GameObjectManager,
-        settings: AddSettings,
-        font: pygame.freetype.Font = Fonts.addMenuFont,
-        elements: dict[str, Callable[[], GameObject]] | None = None,
-    ) -> None:
-        self.screen = screen
-        self.gameObjects = gameObjects
-        self.settings = settings
-        self.font = font
-
-        if elements is None:
-            self.elements = {
-                "square": lambda: SquareObject(screen=screen),
-                "text": lambda: TextDisplayObject(
-                    screen=screen,
-                    font=Fonts.uiTextDisplayFont,
-                ),
-            }
-        else:
-            self.elements = elements
-
-        self.visible = False
-        self.position = (0, 0)
-
-        self.entries = list(self.elements.keys())
-
-        button_width = (
-            max(font.get_rect(text).width for text in self.entries)
-            + settings.textPadding * 2
-        )
-
-        button_height = (
-            max(font.get_rect(text).height for text in self.entries)
-            + settings.textPadding * 2
-        )
-
-        menu_width = button_width + settings.entryPadding * 2
-
-        menu_height = (
-            len(self.entries) * button_height
-            + (len(self.entries) - 1) * settings.entrySpacing
-            + settings.entryPadding * 2
-        )
-
-        self.menu_rect = pygame.Rect(0, 0, menu_width, menu_height)
-
-        self.buttons = ButtonArray(
-            win=screen,
-            x=0,
-            y=0,
-            width=menu_width,
-            height=menu_height,
-            shape=(1, len(self.entries)),
-            border=settings.entryPadding,
-            separationThickness=settings.entrySpacing,
-            inactiveColours=[settings.entryBackgroundColor] * len(self.entries),
-            hoverColours=[settings.hoverEntryBackgroundColor] * len(self.entries),
-            textColours=[(255, 255, 255)] * len(self.entries),
-            texts=self.entries,
-            fonts=[font] * len(self.entries),
-            onClicks=[self._make_callback(name) for name in self.entries],
-        )
-
-    def _make_callback(
-        self,
-        name: str,
-    ) -> Callable[[], None]:
-        def callback() -> None:
-            obj = self.elements[name]()
-            self.gameObjects.add(obj)
-            self.hide()
-
-        return callback
-
-    def show(self, position: tuple[int, int]) -> None:
-        self.position = position
-        self.menu_rect.topleft = position
-
-        self.buttons.setX(position[0])
-        self.buttons.setY(position[1])
-
-        self.visible = True
-
-    def hide(self) -> None:
-        self.visible = False
-
-    def process_event(
-        self,
-        event: pygame.event.Event,
-    ) -> None:
-        if not self.visible:
-            return
-
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-            self.hide()
-            return
-
-        if (
-            event.type == pygame.MOUSEBUTTONDOWN
-            and event.button == 1
-            and not self.menu_rect.collidepoint(event.pos)
-        ):
-            self.hide()
-            return
-
-        self.buttons.listen([event])
-
-    def draw(self) -> None:
-        if not self.visible:
-            return
-
-        pygame.draw.rect(
-            self.screen,
-            self.settings.backgroundColor,
-            self.menu_rect,
-        )
-
-        pygame.draw.rect(
-            self.screen,
-            self.settings.borderColor,
-            self.menu_rect,
-            self.settings.borderWidth,
-        )
-
-        self.buttons.draw()
